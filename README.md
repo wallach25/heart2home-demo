@@ -2,7 +2,7 @@
 
 Interactive bilingual (English / French) prototype for Heart2Home, a Greater Montreal care marketplace.
 
-The full app is a single self-contained `index.html` file with inlined JavaScript, CSS, fonts, and images. Routing uses the URL hash (`#/find-care`, `#/pricing`, and so on).
+The full app is a single self-contained `public/index.html` file with inlined JavaScript, CSS, fonts, and images. Routing uses the URL hash (`#/find-care`, `#/pricing`, and so on).
 
 ## Local
 
