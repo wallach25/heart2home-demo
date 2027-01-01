@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useApp } from "../components/Providers.jsx";
-import { HowTracks } from "../components/HowTracks.jsx";
 
 const SERVICES = [
   ["caregiver", "/photos/heroCare.jpg"],
@@ -91,7 +90,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <HowTracks />
       <p className="meta">{stats.workers} {t.workersCount} · {stats.jobs} {t.jobsCount}. {t.sampleNote}</p>
 
       <section className="cta-band">
