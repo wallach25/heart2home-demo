@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useApp } from "../../components/Providers.jsx";
 
 export default function SignupPage() {
@@ -11,6 +11,11 @@ export default function SignupPage() {
   const [role, setRole] = useState("family");
   const [form, setForm] = useState({ displayName: "", email: "", password: "", consent: false });
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("role");
+    if (requested === "worker" || requested === "family") setRole(requested);
+  }, []);
 
   async function submit(event) {
     event.preventDefault();

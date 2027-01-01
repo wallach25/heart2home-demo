@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useApp } from "../components/Providers.jsx";
+import { HowTracks } from "../components/HowTracks.jsx";
 
 const SERVICES = [
   ["caregiver", "/photos/heroCare.jpg"],
@@ -90,31 +91,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section">
-        <h2>{t.howTitle}</h2>
-        <div className="how-grid">
-          <article className="panel">
-            <h3>{t.howFamily}</h3>
-            <p>{t.howFamily1}</p>
-            <p>{t.howFamily2}</p>
-            <p>{t.howFamily3}</p>
-          </article>
-          <article className="panel">
-            <h3>{t.howWorker}</h3>
-            <p>{t.howWorker1}</p>
-            <p>{t.howWorker2}</p>
-            <p>{t.howWorker3}</p>
-          </article>
-          <article className="panel">
-            <div className="counts">
-              <div><strong>{stats.workers}</strong>{t.workersCount}</div>
-              <div><strong>{stats.jobs}</strong>{t.jobsCount}</div>
-            </div>
-            <p className="meta">{t.sampleNote}</p>
-            <p className="meta">{t.checksNote}</p>
-          </article>
-        </div>
-      </section>
+      <HowTracks />
+      <p className="meta">{stats.workers} {t.workersCount} · {stats.jobs} {t.jobsCount}. {t.sampleNote}</p>
 
       <section className="cta-band">
         <div>
