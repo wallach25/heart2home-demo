@@ -50,7 +50,6 @@ export function HowTracks() {
           tone="btn-coral"
         />
       </div>
-      <p className="notice how-trust">{t.howTrust}</p>
     </section>
   );
 }

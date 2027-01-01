@@ -47,7 +47,6 @@ export default function WorkerPage() {
         <p><strong>{t.experience}:</strong> {worker.experienceYears}</p>
         <p><strong>{t.certifications}:</strong> {worker.certifications}</p>
         <p><strong>{t.rateMin}:</strong> ${worker.rateMin}–${worker.rateMax}{t.perHour}</p>
-        <p className="notice">{t.checksNote}</p>
         {user?.role === "family" ? (
           <div className="stack">
             <div className="field">

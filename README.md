@@ -15,4 +15,4 @@ Then open `http://localhost:3000`.
 
 Local development uses PGlite when `DATABASE_URL` is unset. The published app uses its own Postgres database.
 
-Payments, email delivery, and ID or background checks are not connected yet. Password reset codes appear on screen until an email provider is added.
+Payments and email delivery are not connected yet. Password reset stays unavailable until an email provider is added.
