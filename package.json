@@ -2,14 +2,22 @@
   "name": "heart2home",
   "version": "1.0.0",
   "private": true,
-  "description": "Heart2Home interactive bilingual prototype for care across Canada.",
+  "description": "Heart2Home bilingual care marketplace for families and workers across Canada.",
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "start": "node scripts/serve.mjs",
-    "dev": "node scripts/serve.mjs"
+    "dev": "next dev",
+    "build": "next build && node scripts/migrate.mjs",
+    "start": "next start",
+    "migrate": "node scripts/migrate.mjs"
   },
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "next": "^15.5.31",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }

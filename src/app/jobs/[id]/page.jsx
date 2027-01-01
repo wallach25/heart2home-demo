@@ -1,0 +1,66 @@
+"use client";
+
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useApp } from "../../../components/Providers.jsx";
+
+export default function JobDetailPage() {
+  const { t, api, user } = useApp();
+  const { id } = useParams();
+  const router = useRouter();
+  const [job, setJob] = useState(null);
+  const [application, setApplication] = useState(null);
+  const [coverNote, setCoverNote] = useState("");
+  const [status, setStatus] = useState("");
+
+  async function load() {
+    const data = await api(`jobs/${id}`);
+    setJob(data.job);
+    setApplication(data.application);
+  }
+
+  useEffect(() => { load().catch(() => setJob(null)); }, [id]);
+
+  if (!job) return <div className="wrap page-head"><p className="empty">{t.notFound}</p></div>;
+
+  async function apply() {
+    if (!user) return router.push("/login");
+    await api(`jobs/${id}/apply`, { method: "POST", body: { coverNote } });
+    setStatus(t.applied);
+    await load();
+  }
+
+  return (
+    <div className="wrap section">
+      <article className="job-detail">
+        <h1>{job.title}</h1>
+        <p className="meta">{job.familyName} · {job.city}, {job.province}</p>
+        <p>{job.description}</p>
+        <div className="job-meta">
+          <span className="chip">{t[job.category]}</span>
+          <span className="chip">{job.schedule}</span>
+          <span className="chip">{job.hoursPerWeek} h</span>
+          <span className="chip">${job.payMin}–${job.payMax}{t.perHour}</span>
+          <span className="chip">{(job.languages || []).join(" / ")}</span>
+        </div>
+        <p><strong>{t.requirements}:</strong> {job.requirements}</p>
+        <p className="notice">{t.paymentsNote}</p>
+        {user?.role === "worker" ? (
+          application ? <p className="ok">{t.applied}: {application.status}</p> : (
+            <div className="stack">
+              <div className="field">
+                <label>{t.coverNote}</label>
+                <textarea rows={3} value={coverNote} onChange={(e) => setCoverNote(e.target.value)} />
+              </div>
+              <button type="button" className="btn btn-coral" onClick={apply}>{t.apply}</button>
+            </div>
+          )
+        ) : (
+          <p><Link href={user ? "/dashboard" : "/login"}>{user ? t.dashboard : t.login}</Link></p>
+        )}
+        {status ? <p className="ok">{status}</p> : null}
+      </article>
+    </div>
+  );
+}
