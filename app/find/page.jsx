@@ -5,18 +5,19 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { useApp } from "../../components/Providers.jsx";
 import { EMPTY_FILTERS, SearchFilters } from "../../components/SearchFilters.jsx";
+import { displayLanguage } from "../../lib/languages.js";
 
 function queryOf(filters) {
   const query = new URLSearchParams();
   Object.entries(filters).forEach(([key, value]) => {
     if (value === true) query.set(key, "1");
-    else if (value) query.set(key, value);
+    else if (value && value !== "__other") query.set(key, value);
   });
   return query.toString();
 }
 
 function FindInner() {
-  const { t, api, user } = useApp();
+  const { t, lang, api, user } = useApp();
   const params = useSearchParams();
   const [filters, setFilters] = useState({ ...EMPTY_FILTERS, category: params.get("category") || "", sort: "match" });
   const [workers, setWorkers] = useState([]);
@@ -48,7 +49,7 @@ function FindInner() {
         <p className="lead">{t.findSub}</p>
         <p><Link className="btn btn-coral" href="/find-care">{t.findCareTwoMin}</Link></p>
       </div>
-      <SearchFilters t={t} filters={filters} update={update} mode="workers" reset={() => {
+      <SearchFilters t={t} lang={lang} filters={filters} update={update} mode="workers" reset={() => {
         const next = { ...EMPTY_FILTERS, sort: "match" };
         setFilters(next);
         load(next);
@@ -69,7 +70,7 @@ function FindInner() {
                 {worker.matchPercent ? <p className="match-pill">{worker.matchPercent}% {t.matchPercent}</p> : null}
                 <div className="rate-row">
                   <span className="rate">${worker.rateMin}–${worker.rateMax}{t.perHour}</span>
-                  <span>{(worker.languages || []).join(" / ")}</span>
+                  <span>{(worker.languages || []).map((item) => displayLanguage(item, lang)).join(" / ")}</span>
                 </div>
                 <div className="chip-row">
                   {(worker.skills || []).slice(0, 4).map((key) => <span className="chip" key={key}>{t[key] || key}</span>)}

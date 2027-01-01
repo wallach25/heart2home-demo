@@ -3,13 +3,15 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useApp } from "../../components/Providers.jsx";
+import { LanguagePicker } from "../../components/LanguagePicker.jsx";
 import { SkillPicker } from "../../components/SkillPicker.jsx";
+import { normalizeLanguages } from "../../lib/languages.js";
 import { workerProgress } from "../../lib/completeness.js";
 import { CERTS, CLEANING, DAYS, GRADES, SKILLS, SUBJECTS } from "../../lib/catalog.js";
 import { AVAILABILITY, CATEGORIES, PROVINCES } from "../../lib/copy.js";
 
 export default function ProfilePage() {
-  const { t, api, user, refresh } = useApp();
+  const { t, lang, api, user, refresh } = useApp();
   const router = useRouter();
   const [form, setForm] = useState(null);
   const [message, setMessage] = useState("");
@@ -32,7 +34,7 @@ export default function ProfilePage() {
         experienceYears: profile.experience_years || 0,
         certifications: profile.certifications || "",
         certTags: profile.cert_tags || [],
-        languages: (profile.languages || []).join(", "),
+        languages: normalizeLanguages(profile.languages || []),
         rateMin: profile.rate_min || 0,
         rateMax: profile.rate_max || 0,
         availability: profile.availability || [],
@@ -68,7 +70,7 @@ export default function ProfilePage() {
     service_area: form.serviceArea,
     postal_fsa: form.postalCode,
     rate_min: form.rateMin,
-    languages: form.languages.split(",").map((item) => item.trim()).filter(Boolean),
+    languages: form.languages,
     availability: form.availability,
     skills: form.skills,
     bio: form.bio,
@@ -76,7 +78,7 @@ export default function ProfilePage() {
 
   async function save(event) {
     event.preventDefault();
-    const body = user.role === "family" ? form : { ...form, languages: form.languages.split(",").map((item) => item.trim()).filter(Boolean) };
+    const body = form;
     await api("profile", { method: "PATCH", body });
     await refresh();
     setMessage(t.saveProfile);
@@ -130,7 +132,7 @@ export default function ProfilePage() {
             <div className="field"><label>{t.experience}</label><input type="number" value={form.experienceYears} onChange={(e) => setForm({ ...form, experienceYears: e.target.value })} /></div>
             <div className="field"><label>{t.certifications}</label><input value={form.certifications} onChange={(e) => setForm({ ...form, certifications: e.target.value })} /></div>
             <div className="field"><label>{t.certTags}</label><SkillPicker t={t} options={CERTS} value={form.certTags} onChange={(certTags) => setForm({ ...form, certTags })} /></div>
-            <div className="field"><label>{t.languages}</label><input value={form.languages} onChange={(e) => setForm({ ...form, languages: e.target.value })} /></div>
+            <div className="field"><label>{t.languages}</label><LanguagePicker t={t} lang={lang} value={form.languages} onChange={(languages) => setForm({ ...form, languages })} /></div>
             <div className="field"><label>{t.rateMin}</label><input type="number" value={form.rateMin} onChange={(e) => setForm({ ...form, rateMin: e.target.value })} /></div>
             <div className="field"><label>{t.rateMax}</label><input type="number" value={form.rateMax} onChange={(e) => setForm({ ...form, rateMax: e.target.value })} /></div>
             <div className="field"><label>{t.availability}</label>

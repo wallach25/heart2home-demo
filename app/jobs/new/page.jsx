@@ -3,12 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useApp } from "../../../components/Providers.jsx";
+import { LanguagePicker } from "../../../components/LanguagePicker.jsx";
 import { SkillPicker } from "../../../components/SkillPicker.jsx";
 import { CERTS, CLEANING, DAYS, GRADES, JOB_TYPES, SKILLS, SUBJECTS, TIMES } from "../../../lib/catalog.js";
-import { CATEGORIES, LANGUAGES, PROVINCES } from "../../../lib/copy.js";
+import { CATEGORIES, PROVINCES } from "../../../lib/copy.js";
 
 export default function NewJobPage() {
-  const { t, api, user } = useApp();
+  const { t, lang, api, user } = useApp();
   const router = useRouter();
   const [form, setForm] = useState({
     category: "caregiver",
@@ -120,7 +121,7 @@ export default function NewJobPage() {
         </div>
         <div className="field"><label>{t.payMin}</label><input type="number" value={form.payMin} onChange={(e) => setForm({ ...form, payMin: e.target.value })} /></div>
         <div className="field"><label>{t.payMax}</label><input type="number" value={form.payMax} onChange={(e) => setForm({ ...form, payMax: e.target.value })} /></div>
-        <div className="field"><label>{t.languages}</label><SkillPicker t={t} options={LANGUAGES} value={form.languages} onChange={(languages) => setForm({ ...form, languages })} /></div>
+        <div className="field"><label>{t.languages}</label><LanguagePicker t={t} lang={lang} value={form.languages} onChange={(languages) => setForm({ ...form, languages })} /></div>
         <label className="check"><input type="checkbox" checked={form.petsOk} onChange={(e) => setForm({ ...form, petsOk: e.target.checked })} /> {t.petsOk}</label>
         <label className="check"><input type="checkbox" checked={form.nonSmoker} onChange={(e) => setForm({ ...form, nonSmoker: e.target.checked })} /> {t.nonSmoker}</label>
         <label className="check"><input type="checkbox" checked={form.needsLicence} onChange={(e) => setForm({ ...form, needsLicence: e.target.checked })} /> {t.licence}</label>

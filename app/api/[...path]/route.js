@@ -24,6 +24,7 @@ import {
   mutationGuard,
   readJson,
 } from "../../../lib/http.js";
+import { languagesMatch, normalizeLanguages } from "../../../lib/languages.js";
 import { scoreMatch } from "../../../lib/match.js";
 import { ensureReady } from "../../../lib/ready.js";
 import { allowAuthAttempt } from "../../../lib/rate-limit.js";
@@ -172,7 +173,7 @@ function jobFields(body) {
     liveArrangement: cleanText(body?.liveArrangement, 20) || "either",
     payMin: asInt(body?.payMin, 0),
     payMax: asInt(body?.payMax, 0),
-    languages: asArray(body?.languages),
+    languages: normalizeLanguages(asArray(body?.languages)),
     requirements: cleanMultiline(body?.requirements, 1000),
     description: cleanMultiline(body?.description, 4000),
     skills: pick(body?.skills, SKILL_SET),
@@ -264,7 +265,7 @@ export async function GET(request, context) {
       if (category && !(row.categories || []).includes(category)) continue;
       if (city && !`${row.city} ${row.service_area}`.toLowerCase().includes(city.toLowerCase())) continue;
       if (province && row.province !== province) continue;
-      if (language && !(row.languages || []).includes(language)) continue;
+      if (language && !languagesMatch(row.languages, language)) continue;
       if (availability && !(row.availability || []).includes(availability)) continue;
       if (maxRate && row.rate_min > maxRate) continue;
       if (minExp && row.experience_years < minExp) continue;
@@ -389,7 +390,7 @@ export async function GET(request, context) {
         if (category && row.category !== category) continue;
         if (city && !row.city.toLowerCase().includes(city.toLowerCase())) continue;
         if (province && row.province !== province) continue;
-        if (language && !(row.languages || []).includes(language)) continue;
+        if (language && !languagesMatch(row.languages, language)) continue;
         if (minPay && row.pay_max < minPay) continue;
         if (live && row.live_arrangement !== live && row.live_arrangement !== "either") continue;
         if (jobType === "urgent" && !row.urgent && row.employment_type !== "urgent") continue;
@@ -974,7 +975,7 @@ export async function PATCH(request, context) {
           categories,
           asInt(body?.experienceYears, 0),
           cleanText(body?.certifications, 240),
-          asArray(body?.languages),
+          normalizeLanguages(asArray(body?.languages)),
           asInt(body?.rateMin, 0),
           asInt(body?.rateMax, 0),
           asArray(body?.availability),

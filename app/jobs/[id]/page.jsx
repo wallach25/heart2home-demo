@@ -5,9 +5,10 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useApp } from "../../../components/Providers.jsx";
 import { ReportBlock } from "../../../components/ReportBlock.jsx";
+import { displayLanguage } from "../../../lib/languages.js";
 
 export default function JobDetailPage() {
-  const { t, api, user } = useApp();
+  const { t, lang, api, user } = useApp();
   const { id } = useParams();
   const router = useRouter();
   const [job, setJob] = useState(null);
@@ -40,10 +41,10 @@ export default function JobDetailPage() {
         <p>{job.description}</p>
         <div className="job-meta">
           <span className="chip">{t[job.category]}</span>
-          <span className="chip">{job.schedule}</span>
+          {job.schedule ? <span className="chip">{job.schedule}</span> : null}
           <span className="chip">{job.hoursPerWeek} h</span>
           <span className="chip">${job.payMin}–${job.payMax}{t.perHour}</span>
-          <span className="chip">{(job.languages || []).join(" / ")}</span>
+          <span className="chip">{(job.languages || []).map((item) => displayLanguage(item, lang)).join(" / ")}</span>
         </div>
         <div className="chip-row">
           {(job.skills || []).map((key) => <span className="chip" key={key}>{t[key] || key}</span>)}

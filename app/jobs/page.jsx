@@ -5,18 +5,19 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { useApp } from "../../components/Providers.jsx";
 import { EMPTY_FILTERS, SearchFilters } from "../../components/SearchFilters.jsx";
+import { displayLanguage } from "../../lib/languages.js";
 
 function queryOf(filters) {
   const query = new URLSearchParams();
   Object.entries(filters).forEach(([key, value]) => {
     if (value === true) query.set(key, "1");
-    else if (value) query.set(key, value);
+    else if (value && value !== "__other") query.set(key, value);
   });
   return query.toString();
 }
 
 function JobsInner() {
-  const { t, api, user } = useApp();
+  const { t, lang, api, user } = useApp();
   const params = useSearchParams();
   const [filters, setFilters] = useState({ ...EMPTY_FILTERS, category: params.get("category") || "" });
   const [jobs, setJobs] = useState([]);
@@ -43,7 +44,7 @@ function JobsInner() {
         <p className="lead">{t.jobsSub}</p>
       </div>
       {user?.role === "family" ? <p><Link className="btn btn-coral" href="/jobs/new">{t.postJob}</Link></p> : null}
-      <SearchFilters t={t} filters={filters} update={update} mode="jobs" reset={() => {
+      <SearchFilters t={t} lang={lang} filters={filters} update={update} mode="jobs" reset={() => {
         const next = { ...EMPTY_FILTERS };
         setFilters(next);
         load(next);
@@ -71,6 +72,7 @@ function JobsInner() {
                 <span className="chip">{selected.city}, {selected.province}</span>
                 <span className="chip">${selected.payMin}–${selected.payMax}{t.perHour}</span>
                 <span className="chip">{selected.hoursPerWeek} h</span>
+                <span className="chip">{(selected.languages || []).map((item) => displayLanguage(item, lang)).join(" / ")}</span>
               </div>
               <div className="chip-row">
                 {(selected.skills || []).map((key) => <span className="chip" key={key}>{t[key] || key}</span>)}

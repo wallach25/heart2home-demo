@@ -7,12 +7,13 @@ import { useEffect, useState } from "react";
 import { useApp } from "../../components/Providers.jsx";
 import { SkillPicker } from "../../components/SkillPicker.jsx";
 import { DAYS, JOB_TYPES, SKILLS, TIMES } from "../../lib/catalog.js";
-import { CATEGORIES, LANGUAGES, PROVINCES } from "../../lib/copy.js";
+import { LanguagePicker } from "../../components/LanguagePicker.jsx";
+import { CATEGORIES, PROVINCES } from "../../lib/copy.js";
 
 const STEPS = ["category", "needs", "schedule", "location", "language", "budget"];
 
 function FindCareInner() {
-  const { t, api, user } = useApp();
+  const { t, lang, api, user } = useApp();
   const router = useRouter();
   const params = useSearchParams();
   const [step, setStep] = useState(0);
@@ -171,7 +172,7 @@ function FindCareInner() {
 
         {current === "language" ? (
           <div className="field"><label>{t.quizLanguage}</label>
-            <SkillPicker t={t} options={LANGUAGES} value={form.languages} onChange={(languages) => update({ languages })} />
+            <LanguagePicker t={t} lang={lang} value={form.languages} onChange={(languages) => update({ languages })} />
           </div>
         ) : null}
 

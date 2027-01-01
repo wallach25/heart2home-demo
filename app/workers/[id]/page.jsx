@@ -5,9 +5,10 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useApp } from "../../../components/Providers.jsx";
 import { ReportBlock } from "../../../components/ReportBlock.jsx";
+import { displayLanguage } from "../../../lib/languages.js";
 
 export default function WorkerPage() {
-  const { t, api, user } = useApp();
+  const { t, lang, api, user } = useApp();
   const { id } = useParams();
   const router = useRouter();
   const [worker, setWorker] = useState(null);
@@ -43,7 +44,7 @@ export default function WorkerPage() {
         <p>{worker.bio}</p>
         <div className="chip-row">
           {(worker.categories || []).map((key) => <span className="chip" key={key}>{t[key]}</span>)}
-          {(worker.languages || []).map((key) => <span className="chip" key={key}>{key}</span>)}
+          {(worker.languages || []).map((key) => <span className="chip" key={key}>{displayLanguage(key, lang)}</span>)}
         </div>
         <p><strong>{t.experience}:</strong> {worker.experienceYears}</p>
         <p><strong>{t.certifications}:</strong> {worker.certifications}</p>

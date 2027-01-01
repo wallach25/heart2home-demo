@@ -2,8 +2,11 @@
 
 import { CERTS, CLEANING, DAYS, GRADES, JOB_TYPES, RADII, SKILLS, SUBJECTS, TIMES } from "../lib/catalog.js";
 import { CATEGORIES, LANGUAGES, PROVINCES } from "../lib/copy.js";
+import { COMMON_LANGUAGES } from "../lib/languages.js";
 
-export function SearchFilters({ t, filters, update, reset, mode }) {
+export function SearchFilters({ t, lang = "en", filters, update, reset, mode }) {
+  const known = new Set([...LANGUAGES, ...COMMON_LANGUAGES.map((item) => item.id)]);
+  const customLanguage = filters.language && !known.has(filters.language) ? filters.language : "";
   const skills = filters.category ? SKILLS[filters.category] || [] : Object.values(SKILLS).flat();
   return (
     <div className="filters">
@@ -22,10 +25,22 @@ export function SearchFilters({ t, filters, update, reset, mode }) {
         <option value="">{t.all} · {t.province}</option>
         {PROVINCES.map((code) => <option key={code} value={code}>{code}</option>)}
       </select>
-      <select value={filters.language} onChange={(e) => update("language", e.target.value)}>
+      <select
+        value={customLanguage ? "__other" : filters.language}
+        onChange={(e) => update("language", e.target.value === "__other" ? (customLanguage || "__other") : e.target.value)}
+      >
         <option value="">{t.all} · {t.language}</option>
         {LANGUAGES.map((code) => <option key={code} value={code}>{code}</option>)}
+        {COMMON_LANGUAGES.map((item) => <option key={item.id} value={item.id}>{lang === "fr" ? item.fr : item.en}</option>)}
+        <option value="__other">{t.otherLanguage}</option>
       </select>
+      {filters.language === "__other" || customLanguage ? (
+        <input
+          placeholder={t.otherLanguageFilter}
+          value={customLanguage}
+          onChange={(e) => update("language", e.target.value || "__other")}
+        />
+      ) : null}
       <select value={filters.live} onChange={(e) => update("live", e.target.value)}>
         <option value="">{t.all} · {t.liveFilter}</option>
         <option value="live-in">{t.livein}</option>
