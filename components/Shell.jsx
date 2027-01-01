@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useApp } from "./Providers.jsx";
+import { InstallApp } from "./InstallApp.jsx";
 
 export function Shell({ children }) {
   const { t, lang, setLang, user, api, setUser } = useApp();
@@ -79,6 +80,14 @@ export function Shell({ children }) {
         </div>
       </header>
       <main>{children}</main>
+      <div className="wrap"><InstallApp /></div>
+      <nav className="bottom-nav" aria-label={t.menu}>
+        <Link href="/" className={pathname === "/" ? "on" : ""}>{t.navHome}</Link>
+        <Link href="/find" className={pathname === "/find" ? "on" : ""}>{t.navFind}</Link>
+        <Link href="/jobs" className={pathname.startsWith("/jobs") ? "on" : ""}>{t.navJobs}</Link>
+        <Link href={user ? "/messages" : "/login"} className={pathname === "/messages" || pathname === "/login" ? "on" : ""}>{user ? t.messages : t.login}</Link>
+        <Link href={user ? "/dashboard" : "/signup"} className={pathname === "/dashboard" || pathname === "/signup" ? "on" : ""}>{user ? t.dashboard : t.signup}</Link>
+      </nav>
       <footer className="site-footer">
         <div className="wrap footer-inner">
           <p>{t.footerBlurb}</p>

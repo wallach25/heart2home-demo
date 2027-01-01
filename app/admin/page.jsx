@@ -43,7 +43,7 @@ export default function AdminPage() {
     <div className="wrap section">
       <h1>{t.adminTitle}</h1>
       <h2>{t.profile}</h2>
-      <table className="table">
+      <div className="table-wrap"><table className="table">
         <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead>
         <tbody>
           {data.users.map((user) => (
@@ -58,9 +58,9 @@ export default function AdminPage() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       <h2>{t.navJobs}</h2>
-      <table className="table">
+      <div className="table-wrap"><table className="table">
         <thead><tr><th>Title</th><th>City</th><th>Status</th><th></th></tr></thead>
         <tbody>
           {data.jobs.map((job) => (
@@ -75,9 +75,9 @@ export default function AdminPage() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       <h2>{t.navFind}</h2>
-      <table className="table">
+      <div className="table-wrap"><table className="table">
         <thead><tr><th>Name</th><th>City</th><th>Hidden</th><th></th></tr></thead>
         <tbody>
           {data.workers.map((worker) => (
@@ -92,7 +92,7 @@ export default function AdminPage() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </div>
   );
 }

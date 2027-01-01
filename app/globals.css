@@ -43,3 +43,30 @@
 .price-features li{margin:0 0 6px}
 .payments-soon{margin:0;text-align:center}
 @media (width<=980px){.pricing-grid,.pricing-grid.three{grid-template-columns:1fr}}
+
+html,body{overflow-x:hidden}
+button,.btn,a.btn,.menu-btn,.lang-toggle button,.bottom-nav a,.mobile-nav a,.pill{min-height:44px}
+.lang-toggle button{min-width:44px}
+input,select,textarea{font-size:16px;min-height:44px}
+textarea{min-height:96px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.install-card{margin:8px 0 18px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.install-card p{margin:8px 0 0;color:var(--muted)}
+.bottom-nav{display:none}
+@media (width<=980px){
+  body{padding-bottom:76px}
+  .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#fff7eaf5;border-top:1px solid var(--line)}
+  .bottom-nav a{display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 4px;font-size:.78rem;font-weight:700;color:var(--ink);border-radius:10px}
+  .bottom-nav a.on{background:#eef3dc;color:var(--forest)}
+  .hero h1{font-size:2rem}
+  .section h2,.page-head h1{font-size:1.7rem}
+  .filters select,.filters input,.search{width:100%}
+  .msg-form{flex-wrap:wrap}
+  .msg-form input{min-width:0;width:100%}
+  .how-track .btn,.price-card .btn{width:100%}
+  .site-footer{padding-bottom:18px}
+}
+
+.footer-links a,.auth-card a,.panel a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+.check{min-height:44px;align-items:center}
+.check input{width:24px;height:24px;min-height:24px;flex:none}
