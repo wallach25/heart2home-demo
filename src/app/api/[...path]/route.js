@@ -22,6 +22,7 @@ import {
   readJson,
 } from "../../../lib/http.js";
 import { ensureReady } from "../../../lib/ready.js";
+import { allowAuthAttempt } from "../../../lib/rate-limit.js";
 
 const CATEGORIES = new Set(["caregiver", "childcare", "housekeeper", "tutor"]);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -312,8 +313,19 @@ export async function GET(request, context) {
 
   if (path.startsWith("photos/")) {
     const id = path.slice("photos/".length);
-    const rows = await sql("select mime, bytes from photos where id = $1", [id]);
+    const rows = await sql("select mime, bytes, owner_id from photos where id = $1", [id]);
     if (!rows[0]) return json({ error: "not_found" }, 404);
+    const photoPath = `/api/photos/${id}`;
+    const published = await sql(
+      `select 1
+       from worker_profiles w
+       join users u on u.id = w.user_id
+       where w.photo_path = $1 and w.hidden = false and u.status = 'active'`,
+      [photoPath],
+    );
+    const owner = user && user.id === rows[0].owner_id;
+    const admin = await isAdmin(request);
+    if (!published[0] && !owner && !admin) return json({ error: "not_found" }, 404);
     return new Response(rows[0].bytes, {
       headers: { "content-type": rows[0].mime, "cache-control": "private, max-age=3600" },
     });
@@ -362,6 +374,9 @@ export async function POST(request, context) {
     if (!role || !EMAIL_RE.test(email) || password.length < 8 || !displayName) {
       return json({ error: "invalid_signup" }, 400);
     }
+    if (!(await allowAuthAttempt(request, "signup", email, 8, 15))) {
+      return json({ error: "too_many_attempts" }, 429);
+    }
     if (body?.consent !== true) return json({ error: "consent_required" }, 400);
     const existing = await sql("select id from users where email = $1", [email]);
     if (existing[0]) return json({ error: "email_taken" }, 409);
@@ -374,6 +389,9 @@ export async function POST(request, context) {
     const body = await readJson(request);
     const email = cleanText(body?.email, 120).toLowerCase();
     const password = String(body?.password || "");
+    if (!(await allowAuthAttempt(request, "login", email, 10, 15))) {
+      return json({ error: "too_many_attempts" }, 429);
+    }
     const account = await loginWithPassword(email, password);
     if (!account) return json({ error: "invalid_login" }, 401);
     const cookie = await createSession(account.id);
@@ -388,6 +406,9 @@ export async function POST(request, context) {
   if (path === "auth/reset/request") {
     const body = await readJson(request);
     const email = cleanText(body?.email, 120).toLowerCase();
+    if (!(await allowAuthAttempt(request, "reset", email, 5, 15))) {
+      return json({ error: "too_many_attempts" }, 429);
+    }
     const rows = await sql("select id from users where email = $1 and status = 'active'", [email]);
     if (!rows[0]) {
       return json({
@@ -396,7 +417,7 @@ export async function POST(request, context) {
         message: "If that account exists, a reset code is ready. Email delivery needs an email provider later.",
       });
     }
-    const code = randomToken(4).slice(0, 8).toUpperCase();
+    const code = randomToken(16).toUpperCase();
     await sql(
       "insert into password_resets (id, user_id, code_hash, expires_at) values ($1, $2, $3, now() + interval '30 minutes')",
       [newId(), rows[0].id, sha256(code)],
@@ -412,8 +433,11 @@ export async function POST(request, context) {
   if (path === "auth/reset/confirm") {
     const body = await readJson(request);
     const email = cleanText(body?.email, 120).toLowerCase();
-    const code = cleanText(body?.code, 20).toUpperCase();
+    const code = cleanText(body?.code, 80).toUpperCase();
     const password = String(body?.password || "");
+    if (!(await allowAuthAttempt(request, "reset-confirm", email, 8, 15))) {
+      return json({ error: "too_many_attempts" }, 429);
+    }
     if (password.length < 8) return json({ error: "invalid_password" }, 400);
     const users = await sql("select id from users where email = $1", [email]);
     if (!users[0]) return json({ error: "invalid_reset" }, 400);
@@ -576,6 +600,9 @@ export async function POST(request, context) {
 
   if (path === "admin/login") {
     const body = await readJson(request);
+    if (!(await allowAuthAttempt(request, "admin", "admin", 8, 15))) {
+      return json({ error: "too_many_attempts" }, 429);
+    }
     const cookie = await adminLogin(String(body?.password || ""));
     if (!cookie) return json({ error: "invalid_admin" }, 401);
     return json({ ok: true }, 200, { "set-cookie": cookie });
