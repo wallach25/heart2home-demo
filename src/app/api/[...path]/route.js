@@ -11,7 +11,7 @@ import {
   profileFor,
   requireUser,
 } from "../../../lib/auth.js";
-import { hashPassword, newId, randomToken, sha256 } from "../../../lib/crypto.js";
+import { newId } from "../../../lib/crypto.js";
 import {
   asArray,
   asInt,
@@ -409,49 +409,23 @@ export async function POST(request, context) {
     if (!(await allowAuthAttempt(request, "reset", email, 5, 15))) {
       return json({ error: "too_many_attempts" }, 429);
     }
-    const rows = await sql("select id from users where email = $1 and status = 'active'", [email]);
-    if (!rows[0]) {
-      return json({
-        ok: true,
-        emailReady: false,
-        message: "If that account exists, a reset code is ready. Email delivery needs an email provider later.",
-      });
-    }
-    const code = randomToken(16).toUpperCase();
-    await sql(
-      "insert into password_resets (id, user_id, code_hash, expires_at) values ($1, $2, $3, now() + interval '30 minutes')",
-      [newId(), rows[0].id, sha256(code)],
-    );
     return json({
       ok: true,
       emailReady: false,
-      resetCode: code,
-      message: "No email provider is connected yet, so the reset code is shown here. It expires in 30 minutes.",
+      message: "Password reset will be available once email is connected.",
     });
   }
 
   if (path === "auth/reset/confirm") {
     const body = await readJson(request);
     const email = cleanText(body?.email, 120).toLowerCase();
-    const code = cleanText(body?.code, 80).toUpperCase();
-    const password = String(body?.password || "");
     if (!(await allowAuthAttempt(request, "reset-confirm", email, 8, 15))) {
       return json({ error: "too_many_attempts" }, 429);
     }
-    if (password.length < 8) return json({ error: "invalid_password" }, 400);
-    const users = await sql("select id from users where email = $1", [email]);
-    if (!users[0]) return json({ error: "invalid_reset" }, 400);
-    const resets = await sql(
-      `select id from password_resets
-       where user_id = $1 and code_hash = $2 and used_at is null and expires_at > now()
-       order by created_at desc limit 1`,
-      [users[0].id, sha256(code)],
-    );
-    if (!resets[0]) return json({ error: "invalid_reset" }, 400);
-    await sql("update users set password_hash = $1 where id = $2", [await hashPassword(password), users[0].id]);
-    await sql("update password_resets set used_at = now() where id = $1", [resets[0].id]);
-    await sql("delete from sessions where user_id = $1", [users[0].id]);
-    return json({ ok: true });
+    return json({
+      error: "reset_unavailable",
+      message: "Password reset will be available once email is connected.",
+    }, 503);
   }
 
   if (path === "jobs") {
