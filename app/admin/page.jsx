@@ -42,6 +42,30 @@ export default function AdminPage() {
   return (
     <div className="wrap section">
       <h1>{t.adminTitle}</h1>
+      <h2>{t.moderationQueue}</h2>
+      <div className="table-wrap"><table className="table">
+        <thead><tr><th>Type</th><th>Reason</th><th>Target</th><th>Status</th><th>Note</th><th></th></tr></thead>
+        <tbody>
+          {(data.reports || []).map((report) => (
+            <tr key={report.id}>
+              <td>{report.target_type}</td>
+              <td>{report.reason}</td>
+              <td>{report.target_name || report.target_id}</td>
+              <td>{report.status}</td>
+              <td>{report.note}</td>
+              <td>
+                {report.status === "open" ? (
+                  <div className="row-actions">
+                    <button type="button" className="btn btn-ghost" onClick={async () => { await api("admin/reports", { method: "PATCH", body: { id: report.id, action: "dismiss" } }); await load(); }}>{t.dismiss}</button>
+                    <button type="button" className="btn btn-ghost" onClick={async () => { await api("admin/reports", { method: "PATCH", body: { id: report.id, action: "hide" } }); await load(); }}>{t.hideContent}</button>
+                    <button type="button" className="btn btn-coral" onClick={async () => { await api("admin/reports", { method: "PATCH", body: { id: report.id, action: "suspend" } }); await load(); }}>{t.suspend}</button>
+                  </div>
+                ) : null}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table></div>
       <h2>{t.profile}</h2>
       <div className="table-wrap"><table className="table">
         <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useApp } from "../../../components/Providers.jsx";
+import { ReportBlock } from "../../../components/ReportBlock.jsx";
 
 export default function WorkerPage() {
   const { t, api, user } = useApp();
@@ -47,6 +48,12 @@ export default function WorkerPage() {
         <p><strong>{t.experience}:</strong> {worker.experienceYears}</p>
         <p><strong>{t.certifications}:</strong> {worker.certifications}</p>
         <p><strong>{t.rateMin}:</strong> ${worker.rateMin}–${worker.rateMax}{t.perHour}</p>
+        <div className="chip-row">
+          {(worker.skills || []).map((key) => <span className="chip" key={key}>{t[key] || key}</span>)}
+          {(worker.certTags || []).map((key) => <span className="chip" key={key}>{t[key] || key}</span>)}
+        </div>
+        <p className="notice">{t.contactPrivate}</p>
+        <ReportBlock targetType="profile" targetId={worker.id} targetUserId={worker.id} />
         {user?.role === "family" ? (
           <div className="stack">
             <div className="field">

@@ -18,7 +18,8 @@ export default function LoginPage() {
     try {
       const data = await api("auth/login", { method: "POST", body: { email, password } });
       setUser(data.user);
-      router.push("/dashboard");
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.push(next && next.startsWith("/") ? next : "/dashboard");
     } catch {
       setError("invalid_login");
     }

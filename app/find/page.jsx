@@ -4,27 +4,25 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { useApp } from "../../components/Providers.jsx";
-import { AVAILABILITY, CATEGORIES, LANGUAGES, PROVINCES } from "../../lib/copy.js";
+import { EMPTY_FILTERS, SearchFilters } from "../../components/SearchFilters.jsx";
+
+function queryOf(filters) {
+  const query = new URLSearchParams();
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value === true) query.set(key, "1");
+    else if (value) query.set(key, value);
+  });
+  return query.toString();
+}
 
 function FindInner() {
   const { t, api, user } = useApp();
   const params = useSearchParams();
-  const [filters, setFilters] = useState({
-    category: params.get("category") || "",
-    city: "",
-    province: "",
-    language: "",
-    availability: "",
-    maxRate: "",
-    minExp: "",
-    q: "",
-  });
+  const [filters, setFilters] = useState({ ...EMPTY_FILTERS, category: params.get("category") || "", sort: "match" });
   const [workers, setWorkers] = useState([]);
 
   async function load(next = filters) {
-    const query = new URLSearchParams();
-    Object.entries(next).forEach(([key, value]) => { if (value) query.set(key, value); });
-    const data = await api(`workers?${query.toString()}`);
+    const data = await api(`workers?${queryOf(next)}`);
     setWorkers(data.workers);
   }
 
@@ -48,35 +46,15 @@ function FindInner() {
       <div className="page-head">
         <h1>{t.findTitle}</h1>
         <p className="lead">{t.findSub}</p>
+        <p><Link className="btn btn-coral" href="/find-care">{t.findCareTwoMin}</Link></p>
       </div>
-      <div className="filters">
-        <input className="search" placeholder={t.search} value={filters.q} onChange={(e) => update("q", e.target.value)} />
-        <select value={filters.category} onChange={(e) => update("category", e.target.value)}>
-          <option value="">{t.all} · {t.category}</option>
-          {CATEGORIES.map((key) => <option key={key} value={key}>{t[key]}</option>)}
-        </select>
-        <input placeholder={t.city} value={filters.city} onChange={(e) => update("city", e.target.value)} />
-        <select value={filters.province} onChange={(e) => update("province", e.target.value)}>
-          <option value="">{t.all} · {t.province}</option>
-          {PROVINCES.map((code) => <option key={code} value={code}>{code}</option>)}
-        </select>
-        <select value={filters.language} onChange={(e) => update("language", e.target.value)}>
-          <option value="">{t.all} · {t.language}</option>
-          {LANGUAGES.map((code) => <option key={code} value={code}>{code}</option>)}
-        </select>
-        <select value={filters.availability} onChange={(e) => update("availability", e.target.value)}>
-          <option value="">{t.all} · {t.availability}</option>
-          {AVAILABILITY.map((key) => <option key={key} value={key}>{t[key]}</option>)}
-        </select>
-        <input placeholder={t.maxRate} value={filters.maxRate} onChange={(e) => update("maxRate", e.target.value)} />
-        <input placeholder={t.minExp} value={filters.minExp} onChange={(e) => update("minExp", e.target.value)} />
-        <button type="button" className="btn btn-ghost" onClick={() => {
-          const next = { category: "", city: "", province: "", language: "", availability: "", maxRate: "", minExp: "", q: "" };
-          setFilters(next);
-          load(next);
-        }}>{t.reset}</button>
-      </div>
+      <SearchFilters t={t} filters={filters} update={update} mode="workers" reset={() => {
+        const next = { ...EMPTY_FILTERS, sort: "match" };
+        setFilters(next);
+        load(next);
+      }} />
       <p className="meta">{t.sampleNote}</p>
+      <p className="notice">{t.contactPrivate}</p>
       {workers.length === 0 ? <p className="empty">{t.noWorkers}</p> : (
         <div className="card-grid">
           {workers.map((worker) => (
@@ -87,13 +65,14 @@ function FindInner() {
               </div>
               <div className="body">
                 <h3>{worker.name}</h3>
-                <p className="meta">{worker.city}, {worker.province} · {worker.experienceYears} {t.years}</p>
+                <p className="meta">{worker.city}, {worker.province} · {worker.experienceYears} {t.years}{worker.distanceKm != null ? ` · ${t.kmAway.replace("{n}", worker.distanceKm)}` : ""}</p>
+                {worker.matchPercent ? <p className="match-pill">{worker.matchPercent}% {t.matchPercent}</p> : null}
                 <div className="rate-row">
                   <span className="rate">${worker.rateMin}–${worker.rateMax}{t.perHour}</span>
                   <span>{(worker.languages || []).join(" / ")}</span>
                 </div>
                 <div className="chip-row">
-                  {(worker.availability || []).map((key) => <span className="chip" key={key}>{t[key] || key}</span>)}
+                  {(worker.skills || []).slice(0, 4).map((key) => <span className="chip" key={key}>{t[key] || key}</span>)}
                 </div>
                 <div className="row-actions">
                   <Link className="btn btn-forest" href={`/workers/${worker.id}`}>{t.viewProfile}</Link>

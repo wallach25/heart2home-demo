@@ -4,26 +4,26 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { useApp } from "../../components/Providers.jsx";
-import { CATEGORIES, LANGUAGES, PROVINCES } from "../../lib/copy.js";
+import { EMPTY_FILTERS, SearchFilters } from "../../components/SearchFilters.jsx";
+
+function queryOf(filters) {
+  const query = new URLSearchParams();
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value === true) query.set(key, "1");
+    else if (value) query.set(key, value);
+  });
+  return query.toString();
+}
 
 function JobsInner() {
   const { t, api, user } = useApp();
   const params = useSearchParams();
-  const [filters, setFilters] = useState({
-    category: params.get("category") || "",
-    city: "",
-    province: "",
-    language: "",
-    minPay: "",
-    q: "",
-  });
+  const [filters, setFilters] = useState({ ...EMPTY_FILTERS, category: params.get("category") || "" });
   const [jobs, setJobs] = useState([]);
   const [selected, setSelected] = useState(null);
 
   async function load(next = filters) {
-    const query = new URLSearchParams();
-    Object.entries(next).forEach(([key, value]) => { if (value) query.set(key, value); });
-    const data = await api(`jobs?${query.toString()}`);
+    const data = await api(`jobs?${queryOf(next)}`);
     setJobs(data.jobs);
     setSelected((current) => data.jobs.find((job) => job.id === current?.id) || data.jobs[0] || null);
   }
@@ -43,32 +43,22 @@ function JobsInner() {
         <p className="lead">{t.jobsSub}</p>
       </div>
       {user?.role === "family" ? <p><Link className="btn btn-coral" href="/jobs/new">{t.postJob}</Link></p> : null}
-      <div className="filters">
-        <input className="search" placeholder={t.search} value={filters.q} onChange={(e) => update("q", e.target.value)} />
-        <select value={filters.category} onChange={(e) => update("category", e.target.value)}>
-          <option value="">{t.all} · {t.category}</option>
-          {CATEGORIES.map((key) => <option key={key} value={key}>{t[key]}</option>)}
-        </select>
-        <input placeholder={t.city} value={filters.city} onChange={(e) => update("city", e.target.value)} />
-        <select value={filters.province} onChange={(e) => update("province", e.target.value)}>
-          <option value="">{t.all} · {t.province}</option>
-          {PROVINCES.map((code) => <option key={code} value={code}>{code}</option>)}
-        </select>
-        <select value={filters.language} onChange={(e) => update("language", e.target.value)}>
-          <option value="">{t.all} · {t.language}</option>
-          {LANGUAGES.map((code) => <option key={code} value={code}>{code}</option>)}
-        </select>
-        <input placeholder={t.minPay} value={filters.minPay} onChange={(e) => update("minPay", e.target.value)} />
-      </div>
+      <SearchFilters t={t} filters={filters} update={update} mode="jobs" reset={() => {
+        const next = { ...EMPTY_FILTERS };
+        setFilters(next);
+        load(next);
+      }} />
       <p className="meta">{t.sampleNote}</p>
+      <p className="notice">{t.contactPrivate}</p>
       {jobs.length === 0 ? <p className="empty">{t.noJobs}</p> : (
         <div className="jobs-layout">
           <div className="job-list">
             {jobs.map((job) => (
               <button type="button" key={job.id} className={`job-card ${selected?.id === job.id ? "selected" : ""}`} onClick={() => setSelected(job)}>
                 <h3>{job.title}</h3>
-                <p className="meta">{t[job.category]} · {job.city}, {job.province}</p>
+                <p className="meta">{t[job.category]} · {job.city}, {job.province}{job.distanceKm != null ? ` · ${t.kmAway.replace("{n}", job.distanceKm)}` : ""}</p>
                 <p>${job.payMin}–${job.payMax}{t.perHour} · {job.schedule}</p>
+                {job.matchPercent ? <p className="match-pill">{job.matchPercent}% {t.matchPercent}</p> : null}
               </button>
             ))}
           </div>
@@ -81,6 +71,9 @@ function JobsInner() {
                 <span className="chip">{selected.city}, {selected.province}</span>
                 <span className="chip">${selected.payMin}–${selected.payMax}{t.perHour}</span>
                 <span className="chip">{selected.hoursPerWeek} h</span>
+              </div>
+              <div className="chip-row">
+                {(selected.skills || []).map((key) => <span className="chip" key={key}>{t[key] || key}</span>)}
               </div>
               <p><strong>{t.requirements}:</strong> {selected.requirements}</p>
               <p className="meta">{selected.applicants} {t.applications.toLowerCase()}</p>

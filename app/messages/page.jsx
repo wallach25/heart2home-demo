@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { useApp } from "../../components/Providers.jsx";
+import { ReportBlock } from "../../components/ReportBlock.jsx";
 
 function MessagesInner() {
   const { t, api, user } = useApp();
@@ -10,7 +11,9 @@ function MessagesInner() {
   const [conversations, setConversations] = useState([]);
   const [active, setActive] = useState(params.get("c") || "");
   const [messages, setMessages] = useState([]);
+  const [otherId, setOtherId] = useState("");
   const [body, setBody] = useState("");
+  const [blocked, setBlocked] = useState("");
 
   async function loadList() {
     const data = await api("conversations");
@@ -20,8 +23,15 @@ function MessagesInner() {
 
   async function loadThread(id) {
     if (!id) return;
-    const data = await api(`conversations/${id}`);
-    setMessages(data.messages);
+    try {
+      const data = await api(`conversations/${id}`);
+      setMessages(data.messages);
+      setOtherId(data.conversation.other_id || "");
+      setBlocked("");
+    } catch (err) {
+      setMessages([]);
+      setBlocked(err.data?.error === "blocked" ? t.blocked : "");
+    }
   }
 
   useEffect(() => { if (user) loadList().catch(() => undefined); }, [user]);
@@ -51,13 +61,18 @@ function MessagesInner() {
           ))}
         </section>
         <section className="panel">
+          {blocked ? <p className="notice">{blocked}</p> : null}
+          {active ? <ReportBlock targetType="message" targetId={active} targetUserId={otherId} /> : null}
+          <p className="notice">{t.contactPrivate}</p>
           {messages.map((message) => (
             <div key={message.id} className={`bubble ${message.sender_id === user.id ? "mine" : "theirs"}`}>{message.body}</div>
           ))}
-          <form className="msg-form" onSubmit={send}>
-            <input value={body} onChange={(e) => setBody(e.target.value)} placeholder={t.typeMessage} />
-            <button className="btn btn-forest" type="submit">{t.send}</button>
-          </form>
+          {blocked ? null : (
+            <form className="msg-form" onSubmit={send}>
+              <input value={body} onChange={(e) => setBody(e.target.value)} placeholder={t.typeMessage} />
+              <button className="btn btn-forest" type="submit">{t.send}</button>
+            </form>
+          )}
         </section>
       </div>
     </div>

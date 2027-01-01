@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useApp } from "../../../components/Providers.jsx";
+import { ReportBlock } from "../../../components/ReportBlock.jsx";
 
 export default function JobDetailPage() {
   const { t, api, user } = useApp();
@@ -44,8 +45,14 @@ export default function JobDetailPage() {
           <span className="chip">${job.payMin}–${job.payMax}{t.perHour}</span>
           <span className="chip">{(job.languages || []).join(" / ")}</span>
         </div>
+        <div className="chip-row">
+          {(job.skills || []).map((key) => <span className="chip" key={key}>{t[key] || key}</span>)}
+        </div>
         <p><strong>{t.requirements}:</strong> {job.requirements}</p>
+        <p className="notice">{t.contactPrivate}</p>
         <p className="notice">{t.paymentsNote}</p>
+        <ReportBlock targetType="job" targetId={job.id} targetUserId={job.familyId} />
+        {user?.role === "family" && user.id === job.familyId ? <p><a className="btn btn-coral" href={`/find-care?job=${job.id}`}>{t.matchResults}</a></p> : null}
         {user?.role === "worker" ? (
           application ? <p className="ok">{t.applied}: {application.status}</p> : (
             <div className="stack">

@@ -10,6 +10,8 @@ export default function DashboardPage() {
   const [applications, setApplications] = useState([]);
   const [invitations, setInvitations] = useState([]);
   const [favourites, setFavourites] = useState([]);
+  const [recommended, setRecommended] = useState([]);
+  const [progress, setProgress] = useState(null);
 
   async function load() {
     if (!user) return;
@@ -22,6 +24,10 @@ export default function DashboardPage() {
       setJobs(mine.jobs);
       const favs = await api("favorites");
       setFavourites(favs.workers);
+    } else {
+      const rec = await api("jobs/recommended");
+      setRecommended(rec.jobs || []);
+      setProgress(rec.progress || null);
     }
   }
 
@@ -53,8 +59,17 @@ export default function DashboardPage() {
       <div className="row-actions">
         <Link className="btn btn-ghost" href="/profile">{t.profile}</Link>
         <Link className="btn btn-ghost" href="/messages">{t.messages}</Link>
-        {user.role === "family" ? <Link className="btn btn-coral" href="/jobs/new">{t.postJob}</Link> : <Link className="btn btn-coral" href="/jobs">{t.navJobs}</Link>}
+        {user.role === "family" ? <Link className="btn btn-coral" href="/find-care">{t.findCareTwoMin}</Link> : <Link className="btn btn-coral" href="/jobs">{t.navJobs}</Link>}
       </div>
+      {user.role === "worker" && progress && !progress.complete ? (
+        <div className="progress-card panel">
+          <strong>{t.completeProfile}</strong>
+          <p className="meta">{t.profileProgress}: {progress.percent}%</p>
+          <div className="progress"><span style={{ width: `${progress.percent}%` }} /></div>
+          <p className="notice">{t.completeProfileHelp}</p>
+          <Link className="btn btn-forest" href="/profile">{t.profile}</Link>
+        </div>
+      ) : null}
       <p className="notice">{t.emailLater}</p>
       <p className="notice">{t.paymentsNote}</p>
 
@@ -93,6 +108,18 @@ export default function DashboardPage() {
         </div>
       ) : (
         <div className="dash-grid">
+          <section className="panel">
+            <h2>{t.recommendedJobs}</h2>
+            {recommended.length === 0 ? <p className="empty">{t.noJobs}</p> : recommended.map((job) => (
+              <article key={job.id} className="pipe-card">
+                <strong><Link href={`/jobs/${job.id}`}>{job.title}</Link></strong>
+                <p className="meta">{job.matchPercent}% {t.matchPercent} · {job.city}, {job.province}{job.distanceKm != null ? ` · ${t.kmAway.replace("{n}", job.distanceKm)}` : ""}</p>
+                <div className="chip-row">
+                  {(job.matchReasons || []).map((reason) => <span className="chip" key={reason}>{t[`reason${reason[0].toUpperCase()}${reason.slice(1)}`]}</span>)}
+                </div>
+              </article>
+            ))}
+          </section>
           <section className="panel">
             <h2>{t.applications}</h2>
             {applications.length === 0 ? <p className="empty">{t.emptyApps}</p> : applications.map((app) => (
