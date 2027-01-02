@@ -1,12 +1,16 @@
 "use client";
 
 import { CERTS, CLEANING, DAYS, GRADES, JOB_TYPES, RADII, SKILLS, SUBJECTS, TIMES } from "../lib/catalog.js";
-import { CATEGORIES, LANGUAGES, PROVINCES } from "../lib/copy.js";
-import { COMMON_LANGUAGES } from "../lib/languages.js";
+import { CATEGORIES, PROVINCES } from "../lib/copy.js";
+import { OTHER_CORE_LANGUAGES, PRIMARY_LANGUAGES, canonicalLanguage, displayLanguage, searchLanguages } from "../lib/languages.js";
 
 export function SearchFilters({ t, lang = "en", filters, update, reset, mode }) {
-  const known = new Set([...LANGUAGES, ...COMMON_LANGUAGES.map((item) => item.id)]);
-  const customLanguage = filters.language && !known.has(filters.language) ? filters.language : "";
+  const selectedLanguage = filters.language && filters.language !== "__other" ? canonicalLanguage(filters.language) : "";
+  const otherFilter = filters.language === "__other" || (selectedLanguage && !PRIMARY_LANGUAGES.includes(selectedLanguage));
+  const typedLanguage = selectedLanguage && !PRIMARY_LANGUAGES.includes(selectedLanguage) && !OTHER_CORE_LANGUAGES.includes(selectedLanguage)
+    ? filters.language
+    : "";
+  const languageSuggestions = otherFilter ? searchLanguages(typedLanguage, lang).slice(0, 8) : [];
   const skills = filters.category ? SKILLS[filters.category] || [] : Object.values(SKILLS).flat();
   return (
     <div className="filters">
@@ -26,20 +30,35 @@ export function SearchFilters({ t, lang = "en", filters, update, reset, mode }) 
         {PROVINCES.map((code) => <option key={code} value={code}>{code}</option>)}
       </select>
       <select
-        value={customLanguage ? "__other" : filters.language}
-        onChange={(e) => update("language", e.target.value === "__other" ? (customLanguage || "__other") : e.target.value)}
+        value={otherFilter ? "__other" : filters.language}
+        onChange={(e) => update("language", e.target.value === "__other" ? "__other" : e.target.value)}
       >
         <option value="">{t.all} · {t.language}</option>
-        {LANGUAGES.map((code) => <option key={code} value={code}>{code}</option>)}
-        {COMMON_LANGUAGES.map((item) => <option key={item.id} value={item.id}>{lang === "fr" ? item.fr : item.en}</option>)}
+        {PRIMARY_LANGUAGES.map((code) => <option key={code} value={code}>{displayLanguage(code, lang)}</option>)}
         <option value="__other">{t.otherLanguage}</option>
       </select>
-      {filters.language === "__other" || customLanguage ? (
-        <input
-          placeholder={t.otherLanguageFilter}
-          value={customLanguage}
-          onChange={(e) => update("language", e.target.value || "__other")}
-        />
+      {otherFilter ? (
+        <div className="other-language filter-language">
+          <div className="chip-row">
+            {OTHER_CORE_LANGUAGES.map((code) => (
+              <button type="button" key={code} className={`pill ${selectedLanguage === code ? "on" : ""}`} onClick={() => update("language", code)}>
+                {displayLanguage(code, lang)}
+              </button>
+            ))}
+          </div>
+          <input
+            placeholder={t.otherLanguageFilter}
+            value={typedLanguage}
+            onChange={(e) => update("language", e.target.value || "__other")}
+          />
+          <div className="chip-row">
+            {languageSuggestions.map((item) => (
+              <button type="button" key={item.id} className={`pill ${selectedLanguage === item.id ? "on" : ""}`} onClick={() => update("language", item.id)}>
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
       ) : null}
       <select value={filters.live} onChange={(e) => update("live", e.target.value)}>
         <option value="">{t.all} · {t.liveFilter}</option>

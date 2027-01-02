@@ -81,5 +81,6 @@ textarea{min-height:96px}
 .language-picker,.other-language{display:grid;gap:8px}
 .other-language{padding:10px;border:1px solid var(--line);border-radius:14px;background:#fff}
 .other-language input{width:100%}
+.filter-language{flex:1 0 100%;width:100%}
 .check{min-height:44px;align-items:center}
 .check input{width:24px;height:24px;min-height:24px;flex:none}

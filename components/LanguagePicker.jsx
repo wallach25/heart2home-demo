@@ -1,14 +1,22 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CORE_LANGUAGES, canonicalLanguage, displayLanguage, normalizeLanguages, searchLanguages } from "../lib/languages.js";
+import {
+  OTHER_CORE_LANGUAGES,
+  PRIMARY_LANGUAGES,
+  canonicalLanguage,
+  displayLanguage,
+  normalizeLanguages,
+  searchLanguages,
+} from "../lib/languages.js";
 
 export function LanguagePicker({ t, lang, value, onChange }) {
   const selected = normalizeLanguages(value);
-  const extras = selected.filter((item) => !CORE_LANGUAGES.includes(item));
+  const extras = selected.filter((item) => !PRIMARY_LANGUAGES.includes(item));
   const [otherOpen, setOtherOpen] = useState(extras.length > 0);
   const [query, setQuery] = useState("");
   const matches = useMemo(() => searchLanguages(query, lang).slice(0, 8), [query, lang]);
+  const extraChips = extras.filter((item) => !OTHER_CORE_LANGUAGES.includes(item));
 
   function setLanguages(next) {
     onChange(normalizeLanguages(next));
@@ -20,11 +28,7 @@ export function LanguagePicker({ t, lang, value, onChange }) {
 
   function addOther(raw) {
     const canonical = canonicalLanguage(raw);
-    if (!canonical || CORE_LANGUAGES.includes(canonical)) {
-      if (canonical) toggle(canonical);
-      setQuery("");
-      return;
-    }
+    if (!canonical) return;
     if (!selected.includes(canonical)) setLanguages([...selected, canonical]);
     setQuery("");
     setOtherOpen(true);
@@ -33,26 +37,37 @@ export function LanguagePicker({ t, lang, value, onChange }) {
   return (
     <div className="language-picker">
       <div className="chip-row">
-        {CORE_LANGUAGES.map((code) => (
+        {PRIMARY_LANGUAGES.map((code) => (
           <button type="button" key={code} className={`pill ${selected.includes(code) ? "on" : ""}`} onClick={() => toggle(code)}>
-            {code}
+            {displayLanguage(code, lang)}
           </button>
         ))}
-        <button type="button" className={`pill ${otherOpen || extras.length ? "on" : ""}`} onClick={() => setOtherOpen((open) => !open)}>
+        <button
+          type="button"
+          className={`pill ${otherOpen || extras.length ? "on" : ""}`}
+          onClick={() => setOtherOpen((open) => !open)}
+        >
           {t.otherLanguage}
         </button>
       </div>
-      {extras.length ? (
-        <div className="chip-row">
-          {extras.map((item) => (
-            <button type="button" key={item} className="pill on" onClick={() => toggle(item)}>
-              {displayLanguage(item, lang)} ×
-            </button>
-          ))}
-        </div>
-      ) : null}
       {otherOpen ? (
         <div className="other-language">
+          <div className="chip-row">
+            {OTHER_CORE_LANGUAGES.map((code) => (
+              <button type="button" key={code} className={`pill ${selected.includes(code) ? "on" : ""}`} onClick={() => toggle(code)}>
+                {displayLanguage(code, lang)}
+              </button>
+            ))}
+          </div>
+          {extraChips.length ? (
+            <div className="chip-row">
+              {extraChips.map((item) => (
+                <button type="button" key={item} className="pill on" onClick={() => toggle(item)}>
+                  {displayLanguage(item, lang)} ×
+                </button>
+              ))}
+            </div>
+          ) : null}
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
